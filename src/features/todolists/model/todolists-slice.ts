@@ -1,4 +1,4 @@
-import { setAppStatusAC } from "@/app/app-slice"
+import { setAppErrorAC, setAppStatusAC } from "@/app/app-slice"
 import { createAppSlice } from "@/common/utils"
 import { todolistsApi } from "@/features/todolists/api/todolistsApi"
 import type { Todolist } from "@/features/todolists/api/todolistsApi.types"
@@ -38,7 +38,8 @@ export const todolistsSlice = createAppSlice({
           const todolist = await todolistsApi.createTodolist(title)
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { todolist }
-        } catch (error) {
+        } catch (error: any) {
+          dispatch(setAppErrorAC({error: error.response?.data?.errors?.[0]?.detail || error.message}))
           dispatch(setAppStatusAC({ status: "failed" }))
           return rejectWithValue(null)
         }
