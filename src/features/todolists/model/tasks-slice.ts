@@ -29,7 +29,7 @@ export const tasksSlice = createAppSlice({
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { todolistId, tasks }
         } catch (error) {
-          dispatch(setAppStatusAC({ status: "failed" }))
+          handleServerError(error, dispatch)
           return rejectWithValue(null)
         }
       },
@@ -65,7 +65,7 @@ export const tasksSlice = createAppSlice({
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return payload
         } catch (error) {
-          dispatch(setAppStatusAC({ status: "failed" }))
+          handleServerError(error, dispatch)
           return rejectWithValue(null)
         }
       },
@@ -187,3 +187,17 @@ export type TasksState = Record<string, DomainTask[]>
 //
 // // Пример 4: ошибка типов — по умолчанию value должно быть строкой
 // const password: Field<number> = { name: 'password', value: 123, error: null } // ❌
+
+const updateArray = <T>(array: T[], el: T): T[] => {
+  return array.includes(el) ? array : [...array, el]
+}
+
+// Строки
+const stringArray = ["apple", "banana", "cherry"]
+console.log(updateArray(stringArray, "banana")) // ['apple', 'banana', 'cherry']
+console.log(updateArray(stringArray, "strawberry")) // ['apple', 'banana', 'cherry', 'strawberry']
+
+// Числа
+const numberArray = [1, 2, 3]
+console.log(updateArray(numberArray, 2)) // [1, 2, 3]
+console.log(updateArray(numberArray, 4)) // [1, 2, 3, 4]
